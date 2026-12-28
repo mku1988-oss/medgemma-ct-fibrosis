@@ -19,7 +19,7 @@ were carried out on a single consumer laptop.
 | Hardware | NVIDIA RTX 4070 Laptop GPU, 8 GB VRAM |
 | Training time | 34 minutes |
 | Training data | 103 fibrosis patients, 169 normal |
-| Patient-level accuracy, neutral prompt | 76.7% (base model) to 88.9% (fine-tuned) |
+| Patient-level accuracy, neutral prompt | 76.5% (base model) to 88.9% (fine-tuned) |
 
 - Model weights: [`mku1988/medgemma-ct-fibrosis`](https://huggingface.co/mku1988/medgemma-ct-fibrosis) <!-- TODO: confirm repo name -->
 - Demo: Gradio application in [`app/`](app/)
@@ -27,27 +27,31 @@ were carried out on a single consumer laptop.
 ## Results
 
 The model was evaluated on 81 held-out patients (32 fibrosis, 49 normal) who were
-not used in training. Each patient was classified by majority vote over 7 lower-lobe
-slices. All patients received the same neutral prompt, so the prediction depends on
+not used in training. Each patient was classified by majority vote over up to 5
+lower-lobe slices. All patients received the same neutral prompt, so the prediction depends on
 the image alone. This matches how the model is used in practice.
+The base model was scored on the same 81 patients with a similar neutral prompt that also
+stated the required answer format.
 
 | Metric | MedGemma 1.5 (base) | Fine-tuned |
 |---|---|---|
-| Accuracy | 76.7% | 88.9% |
-| Sensitivity | n/a | 90.6% (29 of 32) |
-| Specificity | n/a | 87.8% (43 of 49) |
+| Accuracy | 76.5% | 88.9% |
+| Sensitivity | 56.3% (18 of 32) | 90.6% (29 of 32) |
+| Specificity | 89.8% (44 of 49) | 87.8% (43 of 49) |
 | Responses in the required output format | 0% | 98 to 100% |
 
 **Run-to-run variation.** Inference with 4-bit weights on a GPU is not bit-for-bit
 deterministic, so a few borderline slices can change their vote between runs. In
 three independent evaluations of the released model, patient-level accuracy was
 88.9%, 88.9% and 90.1% (a difference of one patient). The table reports the lower
-value.
+value. The balance of errors also shifts: the other 88.9% run classified 27 of 32
+fibrosis and 45 of 49 normal patients correctly. The 90.1% run used the evaluation
+script in this repository, with up to 7 slices per patient.
 
 **Robustness.** The model was also tested with deliberately misleading clinical
 text: fibrosis patients described as routine screening cases, and normal patients
 described with a disease-style history. Accuracy under these conditions was 85.2%,
-compared with 77.9% for the base model.
+compared with 77.8% for the base model.
 
 ## Training on modest hardware
 

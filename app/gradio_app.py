@@ -40,7 +40,7 @@ ABOUT = """
 **Input.** One lower-lobe chest CT slice, displayed with a lung window (about -1400 to 240 HU),
 as PNG or JPEG. The model was trained on axial slices from the lower 15 to 40% of the lung.
 
-**Held-out results** (81 patients, 7-slice majority vote, neutral prompt): accuracy 88.9%,
+**Held-out results** (81 patients, majority vote over up to 5 slices, neutral prompt): accuracy 88.9%,
 sensitivity 90.6%, specificity 87.8%. This demo classifies a single slice, which is less
 reliable than the patient-level vote.
 
